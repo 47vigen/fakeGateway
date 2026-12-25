@@ -2,7 +2,8 @@
 
 Fake Iranian payment gateways for end-to-end tests: Bank Mellat (behpardakht),
 Digipay, GSMPay, Kamanlend, Moneysa, SEP (Saman), SetareYek, Vibe and
-Zarinplus. One binary and one
+Zarinplus, plus `fake`, a gateway that
+imitates no real provider. One binary and one
 image. `GATEWAY` chooses the vendor a process plays, and the process serves
 that vendor's real paths, so your driver only needs its base URL changed.
 
@@ -32,7 +33,7 @@ says the fake guessed.
 docker run --rm -p 8093:8090 -e GATEWAY=behpardakht \
   -e PUBLIC_BASE_URL=http://localhost:8093 ghcr.io/47vigen/fakegateway
 
-docker compose -f deploy/compose.yaml up      # all nine, on ports 8092-8100
+docker compose -f deploy/compose.yaml up      # all ten, on ports 8092-8101
 
 GATEWAY=vibe go run .                          # from a checkout, on :8090
 go install github.com/47vigen/fakeGateway@latest
@@ -44,6 +45,7 @@ An empty or unknown `GATEWAY` exits with code 2 and lists the vendors.
 |---|---|---|---|---|
 | `behpardakht` | Bank Mellat | IPG (bank card) | settle, reversal | SOAP, browser POST-back |
 | `digipay` | Digipay UPG | CPG (credit) | refund, deliver | REST, OAuth2 password grant, browser POST-back |
+| `fake` | none: a gateway of its own | any | — | REST, bearer token |
 | `gsmpay` | GSMPay | CPG | refund (reverse) | REST, `merchant_code` in the body |
 | `kamanlend` | Kamanlend | CPG | pre-check | REST, terminal code and secret in the body |
 | `moneysa` | Moneysa | CPG | refund, inquiry | REST, username and password in the body |
@@ -418,9 +420,24 @@ configures ends in `/payment/v2`.
 - Guessed: the payment page path, and the wording of the errors other than
   `Invalid token` and `User or Tx not exist`.
 
+## fake
+
+A gateway that imitates no real provider, for a test that needs a payment and
+not one vendor's behaviour. `{id}` is the payment's own id. Every call carries
+`Authorization: Bearer <TOKEN>` (default `fake-token`); a wrong one is `401`.
+
+| Path | What |
+|---|---|
+| `POST /payments` | `{amount,callbackUrl,title?}`. Answers `{"id","payUrl"}`. |
+| `GET /pay/{id}` | The payment page. Both buttons return the browser to `callbackUrl` with `?id={id}`. |
+| `POST /payments/{id}/verify` | `{amount}`. Answers `{"paid":true}` or `{"paid":false}`, as often as asked. Another amount is `409`, an unknown id `404`. |
+
+- Forced operations: `create`, `verify`. The value is an HTTP status.
+- Ledger keys: `create`, `verify`, `callback`.
+
 ## Deploying
 
-`deploy/compose.yaml` runs all nine. Behind a reverse proxy, give each vendor
+`deploy/compose.yaml` runs all ten. Behind a reverse proxy, give each vendor
 its own host, point the host at the container's port 8090, and set the
 vendor's `*_URL` variable to that public address so its payment page links are
 right. A TLS-terminating proxy is fine: the behpardakht WSDL keeps https (see

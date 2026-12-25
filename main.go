@@ -1,4 +1,4 @@
-// Command fakegateway stands in for one Iranian payment provider at a time, so
+// Command fakegateway stands in for one Iranian payment provider at a time, or for no real one (GATEWAY=fake), so
 // a local or staging end-to-end run needs nothing external. GATEWAY names the
 // vendor this process plays; each serves its real paths at the root of its own
 // host. It is a test double: state lives in memory, and nobody should ever
@@ -21,6 +21,7 @@ import (
 	"github.com/47vigen/fakeGateway/core"
 	"github.com/47vigen/fakeGateway/vendors/behpardakht"
 	"github.com/47vigen/fakeGateway/vendors/digipay"
+	"github.com/47vigen/fakeGateway/vendors/fake"
 	"github.com/47vigen/fakeGateway/vendors/gsmpay"
 	"github.com/47vigen/fakeGateway/vendors/kamanlend"
 	"github.com/47vigen/fakeGateway/vendors/moneysa"
@@ -35,6 +36,7 @@ func vendors() []core.Vendor {
 	return []core.Vendor{
 		behpardakht.New(),
 		digipay.New(),
+		fake.New(),
 		gsmpay.New(),
 		kamanlend.New(),
 		moneysa.New(),

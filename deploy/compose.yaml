@@ -77,3 +77,11 @@ services:
       PUBLIC_BASE_URL: ${ZARINPLUS_URL:-http://localhost:8100}
       TOKEN: ${ZARINPLUS_TOKEN:-fake-token}
     ports: ["8100:8090"]
+
+  fakepay:
+    <<: *fake
+    environment:
+      GATEWAY: fake
+      PUBLIC_BASE_URL: ${FAKE_URL:-http://localhost:8101}
+      TOKEN: ${FAKE_TOKEN:-fake-token}
+    ports: ["8101:8090"]
